@@ -1,0 +1,493 @@
+@layer reset, tokens, base, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* Tier 1: Light & Dark color primitives */
+    --raw-bg-light: #f8fafc;
+    --raw-bg-dark: #0b1120;
+
+    --raw-surface-light: #ffffff;
+    --raw-surface-dark: #111c33;
+
+    --raw-surface-subtle-light: #f1f5f9;
+    --raw-surface-subtle-dark: #1a2742;
+
+    --raw-surface-disabled-light: #f1f5f9;
+    --raw-surface-disabled-dark: #141e33;
+
+    --raw-text-light: #0f172a;
+    --raw-text-dark: #f1f5f9;
+
+    --raw-text-muted-light: #475569;
+    --raw-text-muted-dark: #cbd5e1;
+
+    --raw-border-light: #cbd5e1;
+    --raw-border-dark: #334155;
+
+    --raw-border-strong-light: #94a3b8;
+    --raw-border-strong-dark: #64748b;
+
+    /* Control boundaries & slider tracks: >= 3:1 non-text contrast against surfaces */
+    --raw-border-control-light: #6e7d91;
+    --raw-border-control-dark: #94a3b8;
+
+    /* Brand accent (BIKE24-inspired cobalt blue, >= 4.5:1 text contrast) */
+    --raw-brand-light: #0057b8;
+    --raw-brand-dark: #60a5fa;
+
+    --raw-brand-hover-light: #004494;
+    --raw-brand-hover-dark: #93c5fd;
+
+    --raw-brand-active-light: #003575;
+    --raw-brand-active-dark: #bfdbfe;
+
+    --raw-brand-text-light: #ffffff;
+    --raw-brand-text-dark: #071526;
+
+    --raw-brand-subtle-light: #e8f1fc;
+    --raw-brand-subtle-dark: #12284a;
+
+    --raw-brand-subtle-text-light: #00418a;
+    --raw-brand-subtle-text-dark: #bfdbfe;
+
+    /* Semantic statuses */
+    --raw-danger-light: #b91c1c;
+    --raw-danger-dark: #f87171;
+
+    --raw-danger-hover-light: #991b1b;
+    --raw-danger-hover-dark: #fca5a5;
+
+    --raw-danger-text-light: #ffffff;
+    --raw-danger-text-dark: #260707;
+
+    --raw-danger-subtle-light: #fef2f2;
+    --raw-danger-subtle-dark: #2e1217;
+
+    --raw-danger-subtle-text-light: #991b1b;
+    --raw-danger-subtle-text-dark: #fecaca;
+
+    --raw-danger-border-light: #b91c1c;
+    --raw-danger-border-dark: #f87171;
+
+    --raw-success-subtle-light: #ecfdf5;
+    --raw-success-subtle-dark: #0c2b20;
+
+    --raw-success-subtle-text-light: #065f46;
+    --raw-success-subtle-text-dark: #a7f3d0;
+
+    --raw-success-border-light: #047857;
+    --raw-success-border-dark: #34d399;
+
+    --raw-info-subtle-light: #eff6ff;
+    --raw-info-subtle-dark: #102444;
+
+    --raw-info-subtle-text-light: #1e40af;
+    --raw-info-subtle-text-dark: #bfdbfe;
+
+    --raw-info-border-light: #1d4ed8;
+    --raw-info-border-dark: #60a5fa;
+
+    --raw-warning-subtle-light: #fffbeb;
+    --raw-warning-subtle-dark: #332208;
+
+    --raw-warning-subtle-text-light: #92400e;
+    --raw-warning-subtle-text-dark: #fde68a;
+
+    --raw-warning-border-light: #b45309;
+    --raw-warning-border-dark: #fbbf24;
+
+    --raw-focus-ring-light: #0057b8;
+    --raw-focus-ring-dark: #93c5fd;
+
+    --raw-shadow-color-light: 15 23 42;
+    --raw-shadow-color-dark: 2 6 23;
+
+    /* Tier 2: Semantic color tokens (light defaults) */
+    --color-bg: var(--raw-bg-light);
+    --color-surface: var(--raw-surface-light);
+    --color-surface-subtle: var(--raw-surface-subtle-light);
+    --color-surface-disabled: var(--raw-surface-disabled-light);
+    --color-text: var(--raw-text-light);
+    --color-text-muted: var(--raw-text-muted-light);
+    --color-border: var(--raw-border-light);
+    --color-border-strong: var(--raw-border-strong-light);
+    --color-border-control: var(--raw-border-control-light);
+
+    --color-brand: var(--raw-brand-light);
+    --color-brand-hover: var(--raw-brand-hover-light);
+    --color-brand-active: var(--raw-brand-active-light);
+    --color-brand-text: var(--raw-brand-text-light);
+    --color-brand-subtle: var(--raw-brand-subtle-light);
+    --color-brand-subtle-text: var(--raw-brand-subtle-text-light);
+
+    --color-danger: var(--raw-danger-light);
+    --color-danger-hover: var(--raw-danger-hover-light);
+    --color-danger-text: var(--raw-danger-text-light);
+    --color-danger-subtle: var(--raw-danger-subtle-light);
+    --color-danger-subtle-text: var(--raw-danger-subtle-text-light);
+    --color-danger-border: var(--raw-danger-border-light);
+
+    --color-success-subtle: var(--raw-success-subtle-light);
+    --color-success-subtle-text: var(--raw-success-subtle-text-light);
+    --color-success-border: var(--raw-success-border-light);
+
+    --color-info-subtle: var(--raw-info-subtle-light);
+    --color-info-subtle-text: var(--raw-info-subtle-text-light);
+    --color-info-border: var(--raw-info-border-light);
+
+    --color-warning-subtle: var(--raw-warning-subtle-light);
+    --color-warning-subtle-text: var(--raw-warning-subtle-text-light);
+    --color-warning-border: var(--raw-warning-border-light);
+
+    --color-focus-ring: var(--raw-focus-ring-light);
+
+    /* Tier 3: Scale, typography, elevation & motion tokens */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+
+    --radius-sm: 0.375rem;
+    --radius-md: 0.625rem;
+    --radius-lg: 0.875rem;
+    --radius-pill: 9999px;
+
+    --font-sans:
+      system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, sans-serif;
+    --font-mono:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      monospace;
+
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem);
+    --text-3xl: clamp(1.625rem, 1.25rem + 1.5vw, 2.25rem);
+
+    --leading-tight: 1.25;
+    --leading-normal: 1.5;
+
+    --shadow-sm: 0 1px 2px rgb(var(--raw-shadow-color-light) / 0.06);
+    --shadow-md: 0 6px 16px rgb(var(--raw-shadow-color-light) / 0.1);
+
+    --container-max: 72rem;
+    --duration-fast: 150ms;
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    accent-color: var(--color-brand);
+  }
+
+  /* Fallback for browsers without light-dark() support */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg: var(--raw-bg-dark);
+      --color-surface: var(--raw-surface-dark);
+      --color-surface-subtle: var(--raw-surface-subtle-dark);
+      --color-surface-disabled: var(--raw-surface-disabled-dark);
+      --color-text: var(--raw-text-dark);
+      --color-text-muted: var(--raw-text-muted-dark);
+      --color-border: var(--raw-border-dark);
+      --color-border-strong: var(--raw-border-strong-dark);
+      --color-border-control: var(--raw-border-control-dark);
+
+      --color-brand: var(--raw-brand-dark);
+      --color-brand-hover: var(--raw-brand-hover-dark);
+      --color-brand-active: var(--raw-brand-active-dark);
+      --color-brand-text: var(--raw-brand-text-dark);
+      --color-brand-subtle: var(--raw-brand-subtle-dark);
+      --color-brand-subtle-text: var(--raw-brand-subtle-text-dark);
+
+      --color-danger: var(--raw-danger-dark);
+      --color-danger-hover: var(--raw-danger-hover-dark);
+      --color-danger-text: var(--raw-danger-text-dark);
+      --color-danger-subtle: var(--raw-danger-subtle-dark);
+      --color-danger-subtle-text: var(--raw-danger-subtle-text-dark);
+      --color-danger-border: var(--raw-danger-border-dark);
+
+      --color-success-subtle: var(--raw-success-subtle-dark);
+      --color-success-subtle-text: var(--raw-success-subtle-text-dark);
+      --color-success-border: var(--raw-success-border-dark);
+
+      --color-info-subtle: var(--raw-info-subtle-dark);
+      --color-info-subtle-text: var(--raw-info-subtle-text-dark);
+      --color-info-border: var(--raw-info-border-dark);
+
+      --color-warning-subtle: var(--raw-warning-subtle-dark);
+      --color-warning-subtle-text: var(--raw-warning-subtle-text-dark);
+      --color-warning-border: var(--raw-warning-border-dark);
+
+      --color-focus-ring: var(--raw-focus-ring-dark);
+
+      --shadow-sm: 0 1px 2px rgb(var(--raw-shadow-color-dark) / 0.35);
+      --shadow-md: 0 8px 20px rgb(var(--raw-shadow-color-dark) / 0.45);
+    }
+  }
+
+  /* Modern adaptive tokens via light-dark() */
+  @supports (color: light-dark(white, black)) {
+    :root {
+      --color-bg: light-dark(var(--raw-bg-light), var(--raw-bg-dark));
+      --color-surface: light-dark(
+        var(--raw-surface-light),
+        var(--raw-surface-dark)
+      );
+      --color-surface-subtle: light-dark(
+        var(--raw-surface-subtle-light),
+        var(--raw-surface-subtle-dark)
+      );
+      --color-surface-disabled: light-dark(
+        var(--raw-surface-disabled-light),
+        var(--raw-surface-disabled-dark)
+      );
+      --color-text: light-dark(var(--raw-text-light), var(--raw-text-dark));
+      --color-text-muted: light-dark(
+        var(--raw-text-muted-light),
+        var(--raw-text-muted-dark)
+      );
+      --color-border: light-dark(
+        var(--raw-border-light),
+        var(--raw-border-dark)
+      );
+      --color-border-strong: light-dark(
+        var(--raw-border-strong-light),
+        var(--raw-border-strong-dark)
+      );
+      --color-border-control: light-dark(
+        var(--raw-border-control-light),
+        var(--raw-border-control-dark)
+      );
+
+      --color-brand: light-dark(var(--raw-brand-light), var(--raw-brand-dark));
+      --color-brand-hover: light-dark(
+        var(--raw-brand-hover-light),
+        var(--raw-brand-hover-dark)
+      );
+      --color-brand-active: light-dark(
+        var(--raw-brand-active-light),
+        var(--raw-brand-active-dark)
+      );
+      --color-brand-text: light-dark(
+        var(--raw-brand-text-light),
+        var(--raw-brand-text-dark)
+      );
+      --color-brand-subtle: light-dark(
+        var(--raw-brand-subtle-light),
+        var(--raw-brand-subtle-dark)
+      );
+      --color-brand-subtle-text: light-dark(
+        var(--raw-brand-subtle-text-light),
+        var(--raw-brand-subtle-text-dark)
+      );
+
+      --color-danger: light-dark(
+        var(--raw-danger-light),
+        var(--raw-danger-dark)
+      );
+      --color-danger-hover: light-dark(
+        var(--raw-danger-hover-light),
+        var(--raw-danger-hover-dark)
+      );
+      --color-danger-text: light-dark(
+        var(--raw-danger-text-light),
+        var(--raw-danger-text-dark)
+      );
+      --color-danger-subtle: light-dark(
+        var(--raw-danger-subtle-light),
+        var(--raw-danger-subtle-dark)
+      );
+      --color-danger-subtle-text: light-dark(
+        var(--raw-danger-subtle-text-light),
+        var(--raw-danger-subtle-text-dark)
+      );
+      --color-danger-border: light-dark(
+        var(--raw-danger-border-light),
+        var(--raw-danger-border-dark)
+      );
+
+      --color-success-subtle: light-dark(
+        var(--raw-success-subtle-light),
+        var(--raw-success-subtle-dark)
+      );
+      --color-success-subtle-text: light-dark(
+        var(--raw-success-subtle-text-light),
+        var(--raw-success-subtle-text-dark)
+      );
+      --color-success-border: light-dark(
+        var(--raw-success-border-light),
+        var(--raw-success-border-dark)
+      );
+
+      --color-info-subtle: light-dark(
+        var(--raw-info-subtle-light),
+        var(--raw-info-subtle-dark)
+      );
+      --color-info-subtle-text: light-dark(
+        var(--raw-info-subtle-text-light),
+        var(--raw-info-subtle-text-dark)
+      );
+      --color-info-border: light-dark(
+        var(--raw-info-border-light),
+        var(--raw-info-border-dark)
+      );
+
+      --color-warning-subtle: light-dark(
+        var(--raw-warning-subtle-light),
+        var(--raw-warning-subtle-dark)
+      );
+      --color-warning-subtle-text: light-dark(
+        var(--raw-warning-subtle-text-light),
+        var(--raw-warning-subtle-text-dark)
+      );
+      --color-warning-border: light-dark(
+        var(--raw-warning-border-light),
+        var(--raw-warning-border-dark)
+      );
+
+      --color-focus-ring: light-dark(
+        var(--raw-focus-ring-light),
+        var(--raw-focus-ring-dark)
+      );
+    }
+  }
+}
+
+/* Targeted element resets (no universal `*` reset) */
+@layer reset {
+  :where(
+    html,
+    body,
+    main,
+    header,
+    footer,
+    nav,
+    section,
+    article,
+    aside,
+    div,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    ul,
+    ol,
+    li,
+    dl,
+    dt,
+    dd,
+    figure,
+    figcaption,
+    form,
+    fieldset,
+    legend,
+    label,
+    input,
+    select,
+    textarea,
+    button,
+    a,
+    span,
+    output
+  ) {
+    box-sizing: border-box;
+  }
+
+  :where(body, h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, fieldset) {
+    margin: 0;
+  }
+
+  :where(fieldset) {
+    padding: 0;
+    border: 0;
+  }
+
+  :where(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+  }
+
+  :where(img, svg) {
+    display: block;
+    max-inline-size: 100%;
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 100%;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    line-height: var(--leading-normal);
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-block-size: 100vh;
+    min-block-size: 100dvb;
+    text-align: start;
+  }
+
+  :where(h1, h2, h3, h4) {
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  :where(p, li, dd) {
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  :where(a) {
+    color: var(--color-brand);
+    text-underline-offset: 0.2em;
+  }
+
+  :where(a):hover {
+    text-decoration-thickness: 2px;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 3px;
+  }
+
+  @media (forced-colors: active) {
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline-color: CanvasText;
+    }
+  }
+}
+
+@layer utilities {
+  /* Hides content visually while keeping it in the accessibility tree. */
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    inline-size: 1px !important;
+    block-size: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .container {
+    inline-size: min(100% - 2 * var(--space-4), var(--container-max));
+    margin-inline: auto;
+  }
+}

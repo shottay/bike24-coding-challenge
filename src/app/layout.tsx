@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
@@ -7,6 +8,10 @@ export const metadata: Metadata = {
     template: "%s | BIKE24 Configurator",
   },
   description: "Configure your bike with compatible accessories.",
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
