@@ -67,6 +67,38 @@ export type OrderValidationResult =
       readonly issues: readonly OrderValidationIssue[];
     };
 
+export interface CreateOrderRequest {
+  readonly bundles: readonly CartBundle[];
+}
+
+export interface OrderCreatedResponse {
+  readonly orderId: string;
+  readonly createdAt: string;
+  readonly bundles: readonly ValidatedOrderBundle[];
+  readonly totalNetCents: number;
+  readonly totalTaxCents: number;
+  readonly totalGrossCents: number;
+}
+
+export type OrderApiErrorCode =
+  | OrderErrorCode
+  | "INVALID_JSON"
+  | "INTERNAL_ERROR";
+
+export interface OrderApiIssue {
+  readonly code: OrderApiErrorCode;
+  readonly message: string;
+  readonly bundleIndex?: number;
+  readonly bundleId?: string;
+  readonly bikeId?: string;
+  readonly accessoryId?: string;
+}
+
+export interface OrderErrorResponse {
+  readonly error: string;
+  readonly issues: readonly OrderApiIssue[];
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
