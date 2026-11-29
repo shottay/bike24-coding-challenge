@@ -9,43 +9,54 @@ export function isAccessoryCompatible(
   bike: Bike,
   accessory: Accessory,
 ): boolean {
-  void bike;
-  void accessory;
-  throw new Error("Not implemented");
+  return accessory.compatibleFrameTypes.includes(bike.frameType);
 }
 
 export function getIncompatibilityReason(
   bike: Bike,
   accessory: Accessory,
 ): string | null {
-  void bike;
-  void accessory;
-  throw new Error("Not implemented");
+  if (isAccessoryCompatible(bike, accessory)) {
+    return null;
+  }
+
+  const supportedFrames = accessory.compatibleFrameTypes.join(", ");
+  return `Not compatible with ${bike.frameType} frames (fits: ${supportedFrames})`;
 }
 
 export function isWithinMaxAmount(
   accessory: Accessory,
   quantity: number,
 ): boolean {
-  void accessory;
-  void quantity;
-  throw new Error("Not implemented");
+  return (
+    Number.isInteger(quantity) &&
+    quantity >= 0 &&
+    quantity <= accessory.maxAmount
+  );
 }
 
 export function clampAccessoryQuantity(
   accessory: Accessory,
   quantity: number,
 ): number {
-  void accessory;
-  void quantity;
-  throw new Error("Not implemented");
+  if (!Number.isFinite(quantity)) {
+    return 0;
+  }
+
+  const rounded = Math.round(quantity);
+  return Math.min(accessory.maxAmount, Math.max(0, rounded));
 }
 
 export function partitionAccessoriesByCompatibility(
   bike: Bike,
   accessories: readonly Accessory[],
 ): PartitionedAccessories {
-  void bike;
-  void accessories;
-  throw new Error("Not implemented");
+  const grouped = Object.groupBy(accessories, (accessory) =>
+    isAccessoryCompatible(bike, accessory) ? "compatible" : "incompatible",
+  );
+
+  return {
+    compatible: grouped.compatible ?? [],
+    incompatible: grouped.incompatible ?? [],
+  };
 }
