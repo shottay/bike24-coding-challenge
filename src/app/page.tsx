@@ -1,7 +1,7 @@
 export default function HomePage() {
   return (
-    <main>
+    <section>
       <h1>BIKE24 Bike Bundle Configurator</h1>
-    </main>
+    </section>
   );
 }

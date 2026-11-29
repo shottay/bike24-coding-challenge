@@ -181,6 +181,7 @@
     --shadow-md: 0 6px 16px rgb(var(--raw-shadow-color-light) / 0.1);
 
     --container-max: 72rem;
+    --header-height: 4.5rem;
     --duration-fast: 150ms;
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -432,12 +433,17 @@
     color: var(--color-text);
     line-height: var(--leading-normal);
     text-size-adjust: 100%;
+    scroll-padding-top: var(--header-height);
   }
 
   body {
     min-block-size: 100vh;
     min-block-size: 100dvb;
     text-align: start;
+  }
+
+  :where(main) {
+    padding-block: var(--space-6) var(--space-12);
   }
 
   :where(h1, h2, h3, h4) {
