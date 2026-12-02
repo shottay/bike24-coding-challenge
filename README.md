@@ -1,96 +1,71 @@
-# BIKE24 Coding Challenge (Junior Fullstack, Frontend Focus) — Bike Bundle Configurator
+# Bike Bundle Configurator
 
-Hi, and welcome to the BIKE24 coding challenge! 🚲
+Small Next.js app for the BIKE24 coding challenge: search for a bike, add compatible accessories, review the cart, and place an order. The original task is in `CHALLENGE.md`.
 
-You'll build a small **bike configurator**: customers search for a bike, add compatible accessories, see prices, and place an order.
+## Run
 
-The challenge mirrors the everyday work of our **Acquire & Inspire** team: customer-facing features in Next.js, reusable UI components in the spirit of a design system, search, and a bit of backend.
+- `npm install`
+- `npm run dev` opens http://localhost:3000
+- `npm test`
+- `npm run lint`
+- `npm run typecheck`
+- `npm run build`, then `npm start`
 
-> ⏱ **Time budget:** plan for **no more than 5 days alongside your regular commitments**. Realistically, that means about 8–12 hours of total effort spread across the week. We do **not** expect everything to be finished. When your time is up, stop, and write in the README what you would do next. We'd rather see 70 % done well than 100 % rushed. Prioritizing is part of the challenge.
+Requires **Node.js 22+** (Next.js 16 and `Object.groupBy`).
 
-> 💬 **Questions are welcome.** If something is unclear, email us at `martin.jakob.dev@bike24.net`. If you can't reach us, make a reasonable assumption and note it in the README.
+## Decisions
 
----
+- **Server vs. Client Components:** Server Components load the catalog (`/`, `/bikes/[id]`, `/cart`) from `data/bikes.json` and `data/accessories.json` via `src/lib/catalog.ts`, which validates the JSON at runtime. Client Components handle interaction only: search/frame filters, quantity sliders, cart state, and the header badge. With 10 bikes in the catalog, loading on the server and filtering in the browser keeps things simple.
+- **Incompatible accessories:** Shown on the configurator page as disabled with a reason naming the bike frame and the frames that fit. I kept them visible instead of hiding them for transparency, so customers see why an accessory cannot be added rather than assuming it is missing from the shop.
+- **Cart persistence:** Stored in `localStorage` under `bike24_cart_v1` with IDs and quantities only — no prices. The UI and `POST /api/orders` recalculate gross prices from the current catalog. `localStorage` fits because there is no user account and the cart only needs to survive navigation in this browser.
+- **Order validation & errors:** The server is the source of truth. `POST /api/orders` parses the payload, reloads the catalog, and runs `validateOrder` in `src/domain/orderValidation.ts`. Client-supplied prices are ignored. `400` means invalid payload, `422` means a catalog/domain rule failed, and `500` means the catalog could not be read. The submit button shows a loading state, and failed requests leave the cart intact.
+- **Libraries:** Intentionally zero extra runtime dependencies beyond Next.js and React. Styling uses plain CSS Modules with design tokens, validation uses small hand-written runtime guards instead of Zod (to keep the footprint minimal for this scope), cart state uses `useSyncExternalStore`, and tests use Vitest + React Testing Library.
 
-## What We Provide
+## Bonuses
 
-- `data/bikes.json`: bikes (`id`, `name`, `frameType`, `price`, `taxRate`)
-- `data/accessories.json`: accessories (`id`, `name`, `price`, `taxRate`, `compatibleFrameTypes[]`, `maxAmount`)
+The brief says to pick at most two. I implemented these two:
 
----
+- **Accessibility:** The quantity control is a native range input usable via keyboard, and the cart total uses an `aria-live` region.
+- **Order logic outside the Next.js route:** Pricing, compatibility, `maxAmount`, and order validation live as plain TypeScript in `src/domain/`. The route handler only loads the catalog and maps the result to HTTP responses.
 
-## Ground Rules
+## Left out, and what is still rough
 
-- **Next.js (App Router) and TypeScript** (strict mode) are required.
-- Use **Server Components** for loading data, **Client Components** only where you need interactivity, and at least one **Route Handler** as your "backend".
-- Put your code in a **GitHub repository**. Commit in small steps with meaningful messages. We read your history the way we'd read a pull request, so please avoid a single commit at the end.
-- You may use any library. Be ready to tell us why you picked it.
-- **AI tools are welcome.** We use them every day. Add a short "AI usage" section to your README: what you used them for, where they helped, and where they were wrong. You should be able to explain every line of your code.
-- **No design skills expected.** Plain CSS, CSS Modules, or Tailwind are all fine. Clean and usable beats pretty.
+- **Search state:** Query and frame filter live in component state, so a reload or shared link drops them. Next I would sync them with `?q=` and `?frame=`.
+- **Duplicate adds:** Clicking "Add bundle to cart" always appends a new bundle. Next I would reset the sliders after adding or make adding another identical bundle explicit.
+- **Non-persistent orders:** `POST /api/orders` validates and returns an order ID without saving it, and the confirmation lives in client state (a reload clears it). Next I would persist orders before treating this as a real checkout.
+- **Cart gaps:** Quantities cannot be edited in the cart (only removed). The cart also skips compatibility and `maxAmount` checks and leaves "Place order" enabled even if a bundle references a missing bike — `POST /api/orders` still catches this with `422`, but the UI should run `validateOrder` up front and disable checkout until valid. In addition, failed `localStorage` writes fall back silently to in-memory state without warning the user.
+- **Accessibility polish:** Clearing the cart or removing the last bundle drops keyboard focus back to `body`; the disabled slider on incompatible accessories is not linked to its reason text via `aria-describedby`; and `aria-live="polite" aria-atomic="true"` on the summary box re-announces the whole breakdown on every slider tick.
+- **Mixed VAT rates:** All provided items have 19% VAT, so the bundle label (`incl. 19% VAT` taken from `bike.taxRate`) matches today, but would be inaccurate if an accessory had a different tax rate (even though the calculated total would remain correct).
+- **Tests and tooling:** Unit, API, and component tests cover each layer (71 tests), but there is no cross-route E2E test (e.g. Playwright), no tests for the Server Component error states, and no CI workflow yet.
 
----
+I also left out the remaining optional bonuses: simulated stock service, German/English switch, optimistic UI rollback on add-to-cart, catalog `revalidate`, and a 10-product-type cart limit.
 
-## Must-haves
+## AI usage
 
-1. **Search for bikes.** The bike list is loaded server-side. Customers can filter it by text (name) and by frame type.
-2. **See compatible accessories.** After selecting a bike, show its accessories. Incompatible ones (wrong frame type) must not be selectable. Show them disabled with a short reason, or hide them, and explain your choice.
-3. **Choose quantities.** Set the quantity of an accessory with a slider, limited by its `maxAmount`.
-4. **See prices.** Show gross prices (calculated from `price` and `taxRate`) for items and for the bundle total. Keep price and compatibility logic in plain TypeScript functions **outside your components** (e.g. in `src/domain/`), so you can test it without React.
-5. **Use a cart.** Add a bike plus accessories as a bundle. View the cart on its own page, and remove single items or clear it. The cart survives navigation between configurator and cart page. Choose how to persist it and explain why in the README.
-6. **Place an order.** "Place order" sends the cart to your Route Handler `POST /api/orders`. The handler validates the order on the server (e.g. compatibility, `maxAmount`, recalculated totals) and responds with success or an error. The UI shows a loading state and a clear success or error message.
-7. **Build reusable components.** Build the UI from a few small, typed, reusable components (for example `Button`, `PriceTag`, `ProductCard`, `QuantitySlider`), as if they belonged to our company-wide design system. Storybook is not required.
+I used Google Antigravity with the Neon model and Google's modern web guidance skill pack.
 
----
+I used them to write the plan and specifications, outline test cases, and generate the implementation from that spec.
 
-## Tests
+Where they helped:
 
-- **Unit tests** for your domain logic: price calculation, compatibility, and `maxAmount` limits.
-- *Optional:* a test from the user's point of view, either a component test (e.g. Testing Library) or an E2E test (e.g. Playwright). A good candidate: "a customer selects a bike, adds an accessory, and sees the correct gross total in the cart."
-- Curious about **Test-Driven Development**? Try writing a test before the code for one piece of domain logic. It's not required, but if you do it, it will be visible in your commit history.
+- Building the CSS Modules token setup and reusable UI boilerplate quickly.
+- Generating thorough edge-case tests (integer-cent rounding, prototype-key safety, HTTP error paths).
+- Adding baseline accessibility attributes (skip link, live regions, `forced-colors` support).
 
-Any test framework is fine.
+Where they were wrong:
 
----
+- The UI copy was generated and left mostly as-is, so some wording still has an AI flavor.
+- Where I did not write a tight spec, the model filled in the gaps itself (for example keeping search filters out of the URL and appending duplicate bundles on repeat clicks).
+- A few engineering details were oversized or missed: `CartViewClient.tsx` grew to ~730 lines instead of being split into smaller modules, and the catalog loader does not deduplicate per-request reads with `react.cache`.
 
-## Bonus (optional, pick at most 2, only if you have time left)
+## Deployment
 
-Two bonuses done cleanly are better than four done halfway. Skipping all of them is perfectly fine.
+I have not worked with Vercel before and have not deployed this repo, so the notes below are my educated guess based on how Next.js deployments work.
 
-- **Improved UX:** keep the search state in the URL (e.g. `?q=gravel&frame=diamond`) so the result survives a reload and can be shared.
-- **Unreliable stock service:** during ordering, check availability against a simulated stock service with artificial latency and about 10 % failures. Show understandable messages for "out of stock" vs. "service unavailable", and let the user retry without losing the cart.
-- **i18n:** switch between German and English (UI texts, product names, price formatting).
-- **Accessibility:** slider fully usable by keyboard; cart total announced via `aria-live`.
-- **Optimistic UI:** "Add to cart" responds immediately and rolls back with feedback if something fails.
-- **Caching:** deliberate use of `revalidate` or tag-based revalidation for the catalog, justified in the README.
-- **Backend curiosity:** separate the order logic clearly from the Next.js layer (e.g. an application/domain layer, or a small NestJS service).
-- **Cart limit:** max. 10 different product types in the cart, with a visual progress indicator.
+Keeping it simple (KISS): I would start with Vercel because it fits the Next.js ecosystem without extra infrastructure overhead for an app of this size.
 
----
+This version has no secrets. Any future stock or payment API keys would be configured as environment variables in the Vercel project.
 
-## README (in English)
+For caching: because the catalog lives in local JSON files, Next.js prerenders `/` and `/cart` at build time and a new deployment updates the data. For `/bikes/[id]` (currently dynamic), I would look into `generateStaticParams` or Next.js `revalidate` once the catalog comes from a real API.
 
-Short and honest. Bullet points are fine.
-
-- How to install, run, and test the app
-- Your key decisions: Server vs. Client Components, cart persistence, error handling
-- What you left out or simplified, and why; what you'd do next
-- AI usage (see above)
-- **Deployment, a few sentences:** how you imagine running this on a cloud provider (environment variables, caching, rolling back a bad release). Guesses and open questions are totally fine.
-
----
-
-## What We Look At
-
-- The must-haves work, and your prioritization makes sense
-- The split between Server and Client Components feels deliberate, not random
-- Errors are handled, not just the happy path
-- Readable TypeScript, reusable components, business logic separated from UI
-- Tests that describe behavior
-- A commit history that tells a story
-- A clear README that is honest about gaps
-
-**What we don't look at:** pixel-perfect design, 100 % test coverage, or complex architecture. Keep it simple.
-
----
-
-### Good luck, and have fun! 🚲
+For rolling back a bad release, my understanding is that Vercel keeps previous deployments around, so you can re-promote the last working deployment back to production while fixing or reverting the commit in Git.
