@@ -44,7 +44,7 @@ export function BikeCatalogClient({ bikes }: BikeCatalogClientProps) {
         </p>
       </div>
 
-      <search className={styles.searchPanel} aria-label="Bike catalog filters">
+      <div role="search" className={styles.searchPanel} aria-label="Bike catalog filters">
         <form
           className={styles.filterForm}
           onSubmit={(event) => event.preventDefault()}
@@ -98,7 +98,7 @@ export function BikeCatalogClient({ bikes }: BikeCatalogClientProps) {
             </div>
           ) : null}
         </form>
-      </search>
+      </div>
 
       <div className={styles.resultsBar}>
         <p className={styles.resultCount} role="status">
